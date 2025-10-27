@@ -1,0 +1,577 @@
+Plan: Fashion Social Mobile App with AR & Competitions as "7ftrends"
+
+Project Foundation & Setup
+
+
+Initialize Supabase database project
+
+Create database schema with Row Level Security policies enabled
+
+Set up authentication system with supabase Database Auth (email/password, Google, Facebook, Instagram sign-in)
+
+
+Configure environment variables for development and production
+
+Set up certificate pinning for API security on Android and ios.
+
+Establish architecture like other social media platforms like snapchat etc for future robustness
+
+Configure Zustand for lightweight state management
+
+Supabase Database Architecture
+
+Design users table with profile information and privacy settings
+
+Create posts table with metadata, images, and engagement counters
+
+Build wardrobes table with local/cloud backup flags
+
+Design wardrobe_items table with AI tags and categories
+
+Create competitions table with type, duration, and status fields
+
+Build competition_entries linking posts to competitions
+
+Design votes table for competition hearts with user tracking
+
+Create follows table for friend relationships
+
+Build notifications table with types and read status
+
+Design points_transactions table for gamification tracking
+
+Create badges table and user_badges junction table
+
+Build shared_wardrobes table with access codes and expiration
+
+Design comments table with threading support
+
+Create reports table for content moderation
+
+Set up storage buckets for profile pictures, posts, and wardrobe images with security policies
+
+User Authentication & Onboarding
+
+Build registration screen with email/password validation
+
+Create login screen with email verification requirement
+
+Implement biometric authentication using react-native-biometrics
+
+Design welcome tutorial with swipeable feature showcase screens
+
+Create profile setup wizard (username, bio, profile picture, style preferences)
+
+Build permission request screens (Camera, Photos, Location, Notifications) with explanations
+
+Add optional referral code input during registration for points attribution
+
+Implement privacy consent screen with checkboxes for GDPR compliance
+
+Create skip/complete tutorial tracking in user preferences
+
+Feed & Social Interaction System
+
+Design Instagram-style feed with FlatList optimization
+
+Implement post fetching algorithm (67% friends, 33% trending for Phase 1)
+
+Build post card component with image carousel, caption, and metadata
+
+Create interaction buttons: Like, Heart (save for competitions), Comment, Share, Save
+
+Implement real-time like counter updates using supabase Database Realtime subscriptions
+
+Build comment section with nested replies support
+
+Create post composer with multi-image picker and filters
+
+Add hashtag and mention detection with autocomplete
+
+Implement share functionality generating deep links with user referral codes
+
+Award 50 points for external shares to social media
+
+Build user profile pages with post grid and follower counts
+
+Create follow/unfollow functionality with optimistic UI updates
+
+Implement search for users and hashtags
+
+Add pull-to-refresh and infinite scroll pagination
+
+Build post reporting system with predefined categories
+
+Create block and mute user functionality
+
+Wardrobe Library & AI Tagging
+
+Build wardrobe home screen with category tabs
+
+Create upload interface with camera capture and gallery multi-select
+
+Integrate Google Vision AI or Clarifai for clothing item recognition
+
+Implement AI tagging pipeline processing uploaded images
+
+Build smart categorization into Tops, Bottoms, Outerwear, Shoes, Accessories, Innerwear
+
+Design grid layout with thumbnail previews and category filters
+
+Create item detail view with edit tags, add notes, and delete options
+
+Implement 6-digit code generation for wardrobe sharing
+
+Build access code entry screen for viewing shared wardrobes
+
+Create read-only wardrobe viewer for shared access
+
+Implement local-first storage with SQLite for wardrobe images
+
+Add optional cloud backup toggle in settings syncing to supabase Database Storage
+
+Build batch upload with progress indicators
+
+Create wardrobe statistics (item counts by category, color analysis)
+
+Add search and filter within wardrobe
+
+Weather & AI Outfit Suggestions
+
+Integrate OpenWeatherMap API for real-time weather data but the data should be in batches for location so that, it should not consume more api call.
+
+Implement location services with proper Android and ios permissions
+
+Build background job scheduler for daily 07:30 local time notifications
+
+Create AI outfit recommendation logic based on weather conditions and wardrobe inventory
+
+Design push notification with weather icon and outfit preview image
+
+Build outfit suggestion screen showing recommended items with weather context
+
+Add styling tips text in conversational tone
+
+Implement notification preferences with on/off toggle
+
+Create outfit suggestion history page
+
+Add feedback buttons (Loved it / Not for me) to improve recommendations
+
+Build quick "Use this outfit" action saving to worn history
+
+Competition Platform
+
+Design competition database structure with Daily Theme and Brand Collab types
+
+Create competition discovery home screen with active challenges
+
+Build competition card components with countdown timers and participant counts
+
+Implement competition entry flow from post composer
+
+Add "Enter Competition" button on existing posts with auto-hashtag addition
+
+Create real-time leaderboard with top entries sorted by heart votes
+
+Build voting system allowing one heart per user per entry
+
+Implement heart vote animations with optimistic updates
+
+Design competition detail screen with rules, prizes, and entries gallery
+
+Create competition hashtag aggregation for trending feed integration
+
+Build admin/moderator dashboard accessible via web
+
+Implement competition CRUD operations (Create, Read, Update, Delete) for admins
+
+Add defer and cancel competition functionality with user notifications
+
+Create automated winner announcement at competition end
+
+Build notification system for competition milestones (trending, top 10, winner)
+
+Award points for competition participation and wins
+
+AR Try Me Up Feature (Android ARCore Priority)
+
+Integrate React Native AR library (ViroReact or @react-native-community/arkit-arcore)
+
+Configure ARCore for Android devices with fallback detection
+
+Build photo selection screen (take new or upload existing)
+
+Create AR overlay screen with wardrobe item selector
+
+Implement drag-and-drop positioning for clothing items on photos
+
+Add pinch-to-zoom, rotate, and resize gesture controls
+
+Build layer management for multiple items (outfit building)
+
+Implement body/mannequin detection for auto-positioning suggestions
+
+Create save outfit combination functionality
+
+Add direct post to feed from AR screen
+
+Build enter competition flow from AR-created outfits
+
+Design minimal AR UI with transparency and focus on preview
+
+Implement undo/redo for AR editing actions
+
+Create outfit templates and quick-style suggestions
+
+Points & Gamification System
+
+Create points ledger in supabase Database tracking all transactions
+
+Implement point allocation rules: Share (+50), Referral (+200), Daily login (+10), Competition entry (+25), Competition win (+500)
+
+Build referral tracking with unique user codes
+
+Create referral attribution system crediting inviter on new signup
+
+Design leaderboard screen with daily, weekly, and all-time tabs
+
+Build badge system with achievement definitions
+
+Create badge unlock conditions (First post, 10 competition entries, 100 followers, etc.)
+
+Implement badge notification and animation on unlock
+
+Design profile badge showcase section
+
+Build points history screen showing transactions
+
+Create level progression system based on total points
+
+Add exclusive competition access for high-point users
+
+Implement point milestone notifications
+
+Privacy & Security Implementation
+
+Configure supabase Database Row Level Security policies for all tables
+
+Implement user-based RLS allowing users to access only their own data
+
+Build privacy settings screen with toggles
+
+Create wardrobe backup preference (local-only vs cloud sync)
+
+Implement location permission explanation and usage transparency
+
+Build delete account functionality with complete data removal cascade
+
+Add two-factor authentication option via email codes
+
+Implement rate limiting on API endpoints to prevent abuse
+
+Create content moderation queue with AI-assisted flagging
+
+Build user blocking and muting with database enforcement
+
+Implement secure image upload with file type validation and size limits
+
+Add virus scanning for uploaded images using ClamAV or cloud service
+
+Create data export functionality for user data portability
+
+Build audit log for security-sensitive actions
+
+Admin & Moderation Tools
+
+Create web-based admin dashboard using Next.js or React
+
+Build admin authentication with elevated privileges
+
+Design competition management interface (create, edit, schedule, cancel)
+
+Create content moderation queue showing flagged posts
+
+Implement bulk moderation actions (approve, delete, warn user)
+
+Build user management screen (search, ban, verify badges)
+
+Create analytics dashboard with key metrics (DAU, MAU, engagement rate)
+
+Design competition performance analytics
+
+Build notification composer for system-wide announcements
+
+Implement trending algorithm parameter tuning interface
+
+Create sponsored post approval workflow (dormant for Phase 1)
+
+Add moderation activity logs for accountability
+
+Notifications & Real-Time Features
+
+Integrate Firebase Cloud Messaging for push notifications on Android
+
+Configure APNs for iOS push notifications
+
+Build notification service in supabase Database using Edge Functions
+
+Create notification preference system with granular controls
+
+Implement notification types (likes, comments, follows, competition updates, daily outfit)
+
+Build in-app notification center with unread badges
+
+Create real-time updates for feed interactions using supabase Database Realtime
+
+Implement live leaderboard updates during competitions
+
+Add notification grouping (5 people liked your post)
+
+Build deep linking handlers for all notification types
+
+Create quiet hours feature respecting user timezone
+
+Implement notification delivery tracking and read receipts
+
+Performance Optimization & Polish
+
+Implement react-native-fast-image for optimized image caching
+
+Add progressive image loading with blurhash placeholders
+
+Optimize FlatList rendering with proper keyExtractor and getItemLayout
+
+Implement request batching for API calls reducing network overhead
+
+Add offline support with local queue syncing on reconnection
+
+Build loading skeletons for all major screens
+
+Create smooth page transitions and animations using Reanimated
+
+Implement error boundaries with user-friendly error messages
+
+Add retry logic for failed network requests
+
+Integrate Firebase Analytics for user behavior tracking
+
+Build A/B testing framework for feature experimentation
+
+Create contextual tooltips for feature discovery
+
+Implement app rating prompt after positive interactions
+
+Add haptic feedback for key interactions on Android
+
+Optimize app size with ProGuard and code splitting
+
+Android-Specific Optimizations
+
+Configure Android app signing with release keystore
+
+Optimize for different screen sizes and densities
+
+Test on various Android devices (Pixel, Samsung, OnePlus, budget devices)
+
+Implement Android-specific navigation patterns (back button handling)
+
+Optimize battery usage for background tasks
+
+Configure Android App Bundle for optimized downloads
+
+Test on different Android versions (Android 9 to 14+)
+
+Implement Android adaptive icons and splash screens
+
+Optimize ARCore performance on mid-range devices
+
+Configure Android permissions with runtime requests
+
+iOS Preparation (Secondary Priority)
+
+Configure iOS project with proper provisioning profiles
+
+Implement ARKit integration for iOS devices
+
+Test iOS-specific gestures and navigation patterns
+
+Configure iOS push notifications with APNs
+
+Design iOS-specific UI elements following Human Interface Guidelines
+
+Test on various iOS devices (iPhone SE to Pro Max)
+
+Prepare for App Store review requirements
+
+Implement iOS privacy manifests and tracking transparency
+
+Testing & Quality Assurance
+
+Write unit tests for utility functions and business logic
+
+Create integration tests for supabase Database queries and mutations
+
+Implement E2E tests for critical flows (signup, post creation, competition entry)
+
+Test authentication security (token expiration, refresh, logout)
+
+Verify RLS policies preventing unauthorized data access
+
+Conduct penetration testing on API endpoints
+
+Test image upload security with malicious file attempts
+
+Validate input sanitization preventing injection attacks
+
+Test offline mode and sync conflict resolution
+
+Verify deep linking across all notification types
+
+Test referral attribution accuracy
+
+Conduct usability testing with target users
+
+Deployment Preparation
+
+Set up staging environment in supabase Database for testing
+
+Configure production supabase Database project with backups enabled
+
+Create CI/CD pipeline with GitHub Actions or Bitrise
+
+Set up error monitoring with Sentry
+
+Configure crash reporting with Firebase Crashlytics
+
+Prepare Google Play Store assets (screenshots, feature graphic, descriptions)
+
+Create app preview video showcasing key features
+
+Prepare Apple App Store assets (secondary priority)
+
+Write privacy policy covering data collection and usage
+
+Create terms of service with competition rules
+
+Build feature flags system for gradual rollouts
+
+Set up customer support system (email or in-app chat)
+
+Create user documentation and FAQ
+
+Plan soft launch strategy for beta testing
+
+Phase 2 Preparation (Architecture Only)
+
+Design database schema for shopping integration (products, cart, orders)
+
+Plan API integration points for e-commerce platforms
+
+Create placeholder UI components for shop functionality
+
+Document brand partnership onboarding process
+
+Plan sponsored post activation workflow
+
+Design commission tracking system for affiliate links
+
+Technology Stack Summary
+
+Frontend:
+
+React Native with TypeScript
+
+Expo or React Native CLI (Android-first configuration)
+
+Zustand for state management
+
+React Navigation for routing
+
+ViroReact or AR library for ARCore/ARKit
+
+react-native-fast-image for image optimization
+
+react-native-biometrics for authentication
+
+Backend:
+
+supabase Database (PostgreSQL database, Authentication, Storage, Realtime, Edge Functions)
+
+Row Level Security for data protection
+
+supabase Database Storage with security policies
+
+Third-Party Services:
+
+advance AR with 3rd model or Google Vision AI or Clarifai for clothing recognition
+
+OpenWeatherMap for weather data
+
+Firebase Cloud Messaging for push notifications
+
+Firebase Analytics for user tracking
+
+Sentry for error monitoring
+
+Security:
+introduce cloud flare
+
+Certificate pinning
+
+JWT token management
+
+End-to-end encryption for sensitive data
+
+Input sanitization and validation
+
+Rate limiting and abuse prevention
+
+Launch Strategy for Maximum Traction
+
+Pre-Launch:
+
+
+Build Instagram/TikTok presence showing app features
+
+Partner with micro-influencers for beta testing
+
+
+Launch Week:
+
+Run exclusive launch competition with premium prizes
+
+Encourage users to share first posts for bonus points
+
+Send personalized outfit suggestions to new users
+
+Post-Launch Growth:
+
+Weekly themed competitions to drive engagement
+
+Feature top users and outfits on social media
+
+Implement viral referral mechanics (both users get points)
+
+A/B test onboarding flow for higher conversion
+
+Add "Invite 3 friends" missions with reward milestones"
+
+as web part, only admin/ superadmin and moderator should taken the action as below:
+admin/ moderator:
+Later we should have control as country wise - comments/ posts, age etc
+should have control on user's profile/ post - blocking, deleting user etc
+
+Feature                  |  Super Admin  |  Admin  |  Moderator           
+-------------------------+---------------+---------+----------------------
+User Management          |  ✓            |  ✓      |  View Only           
+Content Moderation       |  ✓            |  ✓      |  ✓ (Country-specific)
+Competition CRUD         |  ✓            |  ✓      |  ✗                   
+Analytics View           |  ✓            |  ✓      |  Limited             
+Settings Config          |  ✓            |  ✗      |  ✗                   
+Admin Management         |  ✓            |  ✗      |  ✗                   
+Broadcast Notifications  |  ✓            |  ✓      |  ✗                   
+
+
+
+

@@ -1,0 +1,26 @@
+# 7ftrends Project Checklist
+
+- [x] Requirements review and architecture plan
+- [x] Decide web-first, Expo mobile later
+- [x] Use Cloudflare R2 for media, remove AI tagging
+- [x] Country-level regions (ISO-2)
+- [x] Supabase schema (roles, regions, competitions, entries, votes, reports, moderation, audit, notifications)
+- [x] RLS policies for admin/mod; moderators can read competitions
+- [x] Initial role grants for admins/mod (by email)
+- [x] Edge Functions: admin-whoami, competitions-status, competitions-close
+- [x] Supabase secrets set (PROJECT_URL, SERVICE_ROLE_KEY, R2, PUBLIC_MEDIA_BASE_URL)
+- [x] Next.js admin app scaffold (folder: 7ftrends)
+- [x] Supabase client + login page
+- [x] Role guard via admin-whoami
+- [x] Competitions list page (status change, close)
+- [x] Create competition page with R2 banner upload (presign API)
+- [x] Edit competition page
+- [ ] Moderation queue UI + moderation-act function
+- [ ] Broadcast composer + broadcast-send function
+- [ ] Dashboard tiles (analytics-overview function)
+- [ ] Admin user management (ban/unban/verify/points)
+- [ ] Vote anti-cheat hardening (rate limits, self-vote trigger, anomaly logging)
+- [ ] Image validation/resize pipeline
+- [ ] Observability (Sentry), basic analytics
+- [ ] Data export/delete Edge Functions and UI
+- [ ] Mobile app (Expo) after web portal sign-off

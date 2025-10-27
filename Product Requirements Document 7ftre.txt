@@ -1,0 +1,1579 @@
+Product Requirements Document: 7ftrends
+ Executive Summary
+ Product Name: 7ftrends
+ Tagline: Post it. Pair it. Wear it. Win it.
+ Platform: Mobile (Android Priority, iOS Secondary)
+ Type: Fashion Social Network with AR & Gamification
+ 7ftrends is a next-generation fashion social platform that combines Instagram-style content sharing with AI
+powered wardrobe management, AR virtual try-on, weather-based outfit recommendations, and competitive
+ fashion challenges. The platform gamifies fashion engagement through points, badges, and country-specific
+ competitions while helping users organize their wardrobes and discover new styling possibilities.
+ 1. Product Vision & Objectives
+ 1.1 Vision Statement
+ To create the world's most engaging fashion social platform where users can showcase their style, virtually
+ experiment with outfits, compete in fashion challenges, and receive personalized styling recommendations—all
+ while building a digitally organized wardrobe.
+ 1.2 Business Objectives
+ Achieve 100,000+ active users within 6 months of launch
+ Drive daily engagement through competitions and AI recommendations
+ Build foundation for Phase 2 e-commerce integration
+ Establish brand partnerships through competition platform
+ Create viral growth through referral mechanics and social sharing
+ 1.3 Success Metrics
+ Daily Active Users (DAU) / Monthly Active Users (MAU) ratio > 0.3
+ Average session time > 8 minutes
+ Competition participation rate > 40% of active users
+ Share rate > 15% of posts shared externally
+ Retention rate > 60% after 30 days
+ 2. Target Audience
+2.1 Primary Users
+ Age: 16-35 years old
+ Gender: All genders, fashion-conscious individuals
+ Interests: Fashion, styling, social media, photography, competitions
+ Behavior: Active on Instagram, TikTok; enjoys outfit planning; participates in online challenges
+ Pain Points: Wardrobe disorganization, decision fatigue, limited styling inspiration, desire for fashion
+ community
+ 2.2 Secondary Users
+ Fashion brands (competition sponsors - Phase 2)
+ Fashion influencers and content creators
+ Casual fashion enthusiasts seeking inspiration
+ 3. Core Features & Requirements
+ 3.1 User Authentication & Onboarding
+ 3.1.1 Registration & Login
+ Priority: P0 (Critical)
+ Requirements:
+ Email/password registration with validation
+ Social login options: Google, Facebook, Instagram
+ Email verification required before full access
+ Biometric authentication (fingerprint/face) for returning users
+ Password reset via email with secure token
+ Account recovery mechanism
+ User Flow:
+ 1. User opens app → Welcome screen with logo and tagline
+ 2. Select "Sign Up" or "Login"
+ 3. For signup: Enter email, create password (min 8 chars, 1 uppercase, 1 number)
+ 4. Verify email via code sent to inbox
+5. Complete profile setup wizard
+ 6. Grant permissions (camera, photos, location, notifications)
+ 7. Optional: Enter referral code (+200 points to inviter, +100 to new user)
+ 8. View tutorial or skip to main feed
+ Technical Specifications:
+ Use Supabase Auth for authentication backend
+ JWT token-based session management with 7-day expiry
+ Refresh token rotation for security
+ Certificate pinning for API communication
+ React Native Biometrics library integration
+ Secure storage for tokens using react-native-keychain
+ Security Requirements:
+ Passwords hashed using bcrypt (min 10 rounds)
+ Rate limiting: 5 login attempts per 15 minutes per IP
+ CAPTCHA after 3 failed attempts
+ Two-factor authentication (email code) - optional for users
+ Session invalidation on logout across all devices option
+ 3.1.2 Profile Setup Wizard
+ Priority: P0
+ Requirements:
+ Username (unique, 3-20 chars, alphanumeric + underscore)
+ Display name
+ Bio (max 150 characters)
+ Profile picture upload
+ Style preferences (optional): Casual, Formal, Streetwear, Vintage, etc.
+ Country selection (for competition eligibility)
+ Date of birth (age verification, min 13 years old)
+ Privacy settings default: Public profile
+Validation:
+ Username uniqueness check in real-time
+ Image size limit: 5MB max
+ Supported formats: JPG, PNG, WEBP
+ Profanity filter for username and bio
+ 3.1.3 Permissions System
+ Priority: P0
+ Required Permissions:
+ Camera: For taking photos and AR try-on
+ Photos/Gallery: For uploading wardrobe items and posts
+ Notifications: For engagement alerts and daily outfit suggestions
+ Location (Optional): For weather-based recommendations
+ Implementation:
+ Permission request screens with clear explanations
+ "Why we need this" messaging for each permission
+ Graceful degradation if permissions denied
+ Settings deep link to re-enable permissions
+ Location: Ask only when weather feature accessed
+ 3.2 Social Feed & Content Discovery
+ 3.2.1 Main Feed Algorithm
+ Priority: P0
+ Requirements:
+ Personalized feed with weighted content sources:
+ 67% Friends' Posts: From users you follow
+ 33% Trending Content: Mix of popular posts and competition entries
+ Real-time updates using Supabase Realtime
+ Infinite scroll with pagination (20 posts per load)
+Pull-to-refresh functionality
+ Post freshness weighting (newer posts prioritized)
+ Trending Algorithm Logic:
+ Trending Score = (Likes × 1) + (Comments × 2) + (Shares × 3) + (Competition Hearts × 5)
+ Time Decay Factor = 1 / (hours_since_post + 2)^1.5
+ Final Score = Trending Score × Time Decay Factor × Country_Relevance_Boost
+ Country-Specific Adjustments:
+ Users see 50% more content from their own country
+ Competition entries filtered by eligible countries
+ Trending feed shows global content with country bias
+ Technical Implementation:
+ FlatList with optimized rendering (windowSize=5, maxToRenderPerBatch=10)
+ Image lazy loading with blurhash placeholders
+ Request batching: Fetch posts + user data + engagement counts in single query
+ Cache strategy: 5-minute cache for feed data
+ 3.2.2 Post Creation
+ Priority: P0
+ Requirements:
+ Multi-image upload (1-10 images per post)
+ Image carousel for multiple photos
+ Caption with hashtag and @mention support (max 2200 characters)
+ Auto-hashtag detection with #7ftrends added automatically
+ Filter options: 10 preset filters (vintage, b&w, vibrant, etc.)
+ Optional: Tag wardrobe items from your library
+ Optional: Enter into active competition
+ Location tagging (optional)
+ Privacy settings: Public, Friends Only, Private
+ Validation:
+Image limit: 10 images max per post
+ Max file size: 10MB per image
+ Supported formats: JPG, PNG, WEBP, HEIC
+ Virus scanning before upload
+ NSFW content detection using AI moderation
+ Profanity filter for captions
+ Technical Flow:
+ 1. User taps "+" button → Opens post composer
+ 2. Select images from gallery or take photos
+ 3. Apply filters and edit
+ 4. Add caption with hashtags/mentions (autocomplete suggestions)
+ 5. Select competition entry (if applicable)
+ 6. Choose privacy level
+ 7. Post → Upload to Supabase Storage → Create database record
+ 8. Award points: +25 if competition entry, +0 for regular post
+ 3.2.3 Post Interactions
+ Priority: P0
+ Like System:
+ Single tap to like, tap again to unlike
+ Optimistic UI update (instant visual feedback)
+ Real-time counter sync with Supabase Realtime
+ Like animation (heart burst effect)
+ Notification to post owner
+ Heart System (Competition Votes):
+ Available only on competition entry posts
+ One heart per user per post (voting limit)
+ Heart count visible to all users
+ Hearts contribute to competition leaderboard
+Heart animation (golden heart effect)
+ Comment System:
+ Nested comments (2-level threading: comment + replies)
+ Real-time comment feed
+ Like comments
+ Delete own comments
+ Report inappropriate comments
+ Max 500 characters per comment
+ @mention users in comments
+ Notification to mentioned users and post owner
+ Share System:
+ Share to: Instagram, WhatsApp, Facebook, Twitter, Copy Link
+ Generate deep link with user referral code embedded
+ Award +50 points for external shares
+ Share count visible on post
+ "Shared by [username]" attribution
+ Save System:
+ Save posts to private collection
+ Organize saved posts by collections (Outfits, Inspiration, etc.)
+ Quick access from profile
+ Saved count not visible to others
+ Report System:
+ Report reasons: Spam, Harassment, Inappropriate Content, Hate Speech, Copyright
+ Flagged posts enter moderation queue
+ Anonymous reporting
+ Moderation action: Review within 24 hours
+ 3.2.4 User Profiles
+ Priority: P0
+Public Profile View:
+ Profile picture, username, display name, bio
+ Follower/Following counts (clickable)
+ Post count
+ Badge showcase (top 3 badges displayed)
+ Points leaderboard rank
+ Post grid (3 columns, chronological)
+ Tabs: Posts, Competition Entries, Saved (private)
+ Follow/Unfollow button with optimistic update
+ Message button (dormant for Phase 1)
+ Three-dot menu: Report, Block, Share Profile
+ Own Profile View:
+ All of above plus:
+ Edit Profile button
+ Settings button
+ Private wardrobe access
+ Points balance
+ Achievement progress
+ Follow System:
+ Follow/Unfollow with single tap
+ Mutual follow badge ("Friends" indicator)
+ Follow request system (for private accounts - Phase 2)
+ Notification on new follower
+ Follower list, Following list (searchable)
+ 3.2.5 Search & Discovery
+ Priority: P1
+ Search Types:
+ Users: Search by username, display name
+Hashtags: Search by hashtag, view all posts with tag
+ Posts: Text search in captions
+ Search Features:
+ Auto-complete suggestions as you type
+ Recent searches history
+ Trending hashtags section
+ Suggested users (based on mutual follows)
+ Filter by: Recent, Most Liked, Most Commented
+ Implementation:
+ Full-text search using Supabase PostgreSQL text search
+ Search index on usernames, hashtags, captions
+ Debounced search (300ms delay)
+ Max 50 results per query
+ 3.3 Wardrobe Library 
+ 3.3.1 Wardrobe Management
+ Priority: P0
+ Requirements:
+ Digital wardrobe for storing clothing items
+ Smart categorization into 6 categories:
+ Tops (shirts, t-shirts, blouses, sweaters)
+ Bottoms (pants, jeans, skirts, shorts)
+ Outerwear (jackets, coats, hoodies)
+ Shoes (sneakers, boots, heels, sandals)
+ Accessories (bags, hats, jewelry, belts)
+ Innerwear (basics, undergarments)
+ Grid layout with thumbnail previews
+ Category tabs for filtering
+Item count per category
+ Search and filter within wardrobe
+ Batch upload (up to 20 items at once)
+ Storage Options:
+ Local-First: Images stored on device using SQLite + file system
+ Cloud Backup (Optional): Sync to Supabase Storage
+ Toggle in settings to enable/disable cloud sync
+ Automatic sync when on WiFi (user configurable)
+ Technical Implementation:
+ SQLite database for local wardrobe metadata
+ File system storage for images (app directory)
+ Supabase Storage for cloud backup (when enabled)
+ Background sync job with conflict resolution
+ Compression: Images optimized to max 1MB for cloud storage
+ 3.3.3 Item Detail View
+ Priority: P1
+ Requirements:
+ Full-screen image viewer
+ Edit tags interface
+ Add personal notes (e.g., "Bought from Zara," "Gifted by friend")
+ Purchase date (optional)
+ Price (optional, hidden by default)
+ Worn history (track when item was worn)
+ Delete item with confirmation
+ Share item to feed as post
+ Actions:
+ Edit tags
+ Add to outfit combination
+ Use in AR try-on
+Delete item
+ Duplicate item (for similar items)
+ 3.3.4 Wardrobe Sharing
+ Priority: P1
+ Requirements:
+ Generate 6-digit access code for wardrobe sharing
+ Share code expires after 7 days (configurable)
+ Shared wardrobe is read-only for recipients
+ Recipients can view items but cannot edit/delete
+ Code can be regenerated or deactivated anytime
+ Use case: Share wardrobe with friends for outfit suggestions
+ Implementation:
+ Random 6-digit code generation (alphanumeric)
+ Database table: shared_wardrobes (user_id, access_code, expires_at)
+ Access code entry screen for viewing shared wardrobes
+ Notification when someone views your shared wardrobe (optional)
+ Technical Flow:
+ 1. User taps "Share Wardrobe" → Generate code
+ 2. Code shown with share button (copy, WhatsApp, etc.)
+ 3. Recipient enters code → View-only wardrobe access
+ 4. Recipient can browse categories, view items, but no actions
+ 5. Owner can see view count and deactivate code
+ 3.3.5 Wardrobe Statistics
+ Priority: P2
+ Requirements:
+ Total item count
+ Items per category breakdown (pie chart)
+ Color analysis (most common colors)
+Most worn items (top 10)
+ Least worn items (suggestions to style)
+ Average cost per item (if prices entered)
+ Wardrobe value estimate
+ Visualizations:
+ Pie chart for category distribution
+ Bar chart for color frequency
+ List view for most/least worn
+ 3.4 Weather Integration & AI Outfit Suggestions
+ 3.4.1 Weather Service
+ Priority: P1
+ Requirements:
+ Integration with OpenWeatherMap API
+ Fetch weather data for user's location
+ Weather parameters: Temperature, Condition (sunny, rainy, cloudy), Humidity, Wind speed
+ Batch location data to minimize API calls
+ Cache weather data for 3 hours per location
+ Fallback to manual location input if GPS unavailable
+ API Optimization:
+ Batch request: Fetch weather for user's city, not precise GPS
+ City-level caching shared across users in same city
+ Daily API call limit: 1 per user per day
+ Background job runs once at 6 AM local time
+ 3.4.2 Daily Outfit Recommendations
+ Priority: P1
+ Requirements:
+ Push notification at 7:30 AM local time daily
+AI-generated outfit suggestion based on:
+ Today's weather (temp, condition, humidity)
+ User's wardrobe inventory
+ Season
+ Previously worn items (avoid repetition)
+ Notification shows: Weather icon, Temperature, Outfit preview image
+ Tap notification → Opens outfit suggestion screen
+ AI Recommendation Logic:
+ Factors:
+ 1. Temperature Range:- Cold (<10°C): Outerwear + long sleeves + closed shoes- Mild (10-20°C): Light layers + versatile shoes- Warm (20-30°C): Short sleeves + light bottoms + open shoes- Hot (>30°C): Breathable fabrics + minimal layers
+ 2. Weather Condition:- Rainy: Waterproof outerwear + closed shoes- Sunny: Light colors + sun protection accessories- Cloudy: Neutral tones + layers
+ 3. Humidity:- High humidity: Breathable fabrics + loose fit- Low humidity: Any fabric
+ 4. Worn History:- Avoid items worn in last 3 days- Prioritize unworn items
+ 5. User Preferences:- Style preference tags (if set)- Favorite colors
+ Outfit Composition:
+ Top (required)
+ Bottom (required)
+ Shoes (required)
+ Outerwear (if cold/rainy)
+ Accessories (optional)
+Notification Content:
+ Title: "Your Outfit for Today 
+ 
+ 
+ "
+ Body: "22°C, Sunny | Blue shirt + jeans + white sneakers"
+ Image: Flat-lay composite of suggested items
+ 3.4.3 Outfit Suggestion Screen
+ Priority: P1
+ Requirements:
+ Weather summary card (temperature, condition, humidity)
+ Outfit preview with item images arranged as flat-lay
+ Styling tips in conversational tone (e.g., "Roll up sleeves for a relaxed vibe")
+ Item details for each piece
+ Action buttons:
+ Love It: Save outfit, mark items as "will wear today"
+ Not For Me: Dismiss, improves future suggestions
+ Shuffle: Generate alternate outfit with same weather
+ Use This Outfit: Marks items as worn, adds to outfit history
+ View Outfit History: Past suggestions and worn outfits
+ Future ML Enhancement (Phase 2):
+ Learn from user feedback (Love It / Not For Me)
+ Improve recommendations over time
+ Detect style patterns
+ 3.5 Competition Platform
+ 3.5.1 Competition Types
+ Priority: P0
+ Phase 1 Competition Types:
+ 1. Daily Theme Competitions
+ Theme examples: "Red Carpet Ready", "Casual Friday", "Vintage Vibes", "Monochrome Magic"
+Duration: 24 hours
+ Auto-starts daily at midnight UTC
+ Voting period: During competition + 6 hours after end
+ Winner announced: 30 hours after start
+ 2. Brand Collaboration Competitions (Dormant for Phase 1)
+ Sponsored by fashion brands
+ Duration: 7-30 days
+ Prizes: Brand products, gift cards, cash
+ Custom hashtags and requirements
+ Admin-activated in Phase 2
+ Competition Attributes:
+ Title (e.g., "Street Style Saturday")
+ Description and rules (max 500 chars)
+ Hashtag (e.g., #7ftrendsStreetStyle)
+ Duration (start_time, end_time)
+ Eligible countries (all or specific list)
+ Entry limit per user (default: 1 entry per competition)
+ Prize description
+ Status: Draft, Active, Voting, Ended, Cancelled
+ 3.5.2 Competition Discovery
+ Priority: P0
+ Requirements:
+ Competition home tab in main navigation
+ Active competitions section (currently running)
+ Upcoming competitions (starting within 24 hours)
+ Past competitions (winners announced)
+ Competition card showing:
+ Title and theme image
+ Countdown timer (hours:minutes until end)
+Participant count
+ Prize preview
+ "Enter Now" button
+ Technical Implementation:
+ Real-time countdown using local device time
+ Supabase query: Active competitions filtered by country eligibility
+ Cache competition list for 5 minutes
+ Push notification when new competition starts (if opted in)
+ 3.5.3 Competition Entry Flow
+ Priority: P0
+ Two Entry Methods:
+ Method 1: Direct Entry from Feed
+ 1. User creates post as usual
+ 2. Before posting, toggle "Enter Competition"
+ 3. Select active competition from list
+ 4. Auto-adds competition hashtag to caption
+ 5. Post goes live + enters competition
+ Method 2: Enter with Existing Post
+ 1. User views their past post
+ 2. Taps "Enter Competition" button
+ 3. Selects active competition (must match theme)
+ 4. Hashtag added automatically if missing
+ 5. Post marked as competition entry
+ Validation:
+ Post must have at least 1 image
+ User can enter each competition only once (unless multi-entry allowed)
+ Post must meet competition rules (checked by moderators)
+ Entry deadline: Competition end time
+Points Reward:
+ +25 points for entering competition
+ +500 points for winning competition
+ +100 points for top 10 finish
+ 3.5.4 Voting System
+ Priority: P0
+ Requirements:
+ Users browse competition entries in dedicated feed
+ Each user gets ONE heart vote per entry post
+ Heart button on competition posts (golden heart icon)
+ Vote count visible to all users
+ Real-time vote updates using Supabase Realtime
+ Cannot vote for own entries
+ Voting allowed during competition + 6 hours after end
+ Vote Weight:
+ All votes equal (1 heart = 1 point)
+ Voting fraud detection: Limit 50 hearts per user per hour
+ Block suspicious voting patterns (e.g., same user voting same time)
+ Technical Implementation:
+ Database table: votes (user_id, post_id, competition_id, created_at)
+ Unique constraint: user_id + post_id (prevents duplicate votes)
+ Vote count cached and updated real-time
+ Vote animation: Golden heart burst effect
+ 3.5.5 Competition Leaderboard
+ Priority: P0
+ Requirements:
+ Real-time leaderboard showing top 20 entries
+ Sorting: By heart count (descending)
+Display: Rank, Entry image thumbnail, Username, Heart count
+ Filter by: Live, Final Results
+ Update frequency: Real-time during competition
+ Final leaderboard frozen 6 hours after competition end
+ Leaderboard Positions:
+ 🥇
+ 1st Place: Winner (highlighted in gold)
+ 🥈
+ 2nd Place: Runner-up (highlighted in silver)
+ 🥉
+ 3rd Place: Third place (highlighted in bronze)
+ Top 10: Special badge
+ Winner Announcement:
+ Automated push notification to winner
+ In-app notification to all participants
+ Winner's post pinned to competition page
+ Winner featured on app home screen (24 hours)
+ 3.5.6 Country-Based Competitions
+ Priority: P0
+ Requirements:
+ Competitions can be global or country-specific
+ Country filter: Users see only competitions eligible for their country
+ Country selection during registration determines eligibility
+ Admin can create competitions for:
+ Global: All users worldwide
+ Country-Specific: One or multiple countries (e.g., "India-only")
+ Regional: Multiple countries (e.g., "Southeast Asia")
+ Use Cases:
+ Brand collaborations targeting specific markets
+ Cultural/regional theme competitions (e.g., "Diwali Fashion" for India)
+ Different competition schedules per time zone
+Technical Implementation:
+ Database: competitions table with country_codes column (array)
+ Query filter: User's country in competition's country_codes OR country_codes = ['ALL']
+ Admin dashboard: Country selector with multi-select
+ 3.5.7 Competition Notifications
+ Priority: P1
+ Notification Types:
+ New competition started: "New Competition: Street Style Saturday! Enter now"
+ Competition ending soon: "Only 2 hours left to enter Red Carpet Ready!"
+ Your entry is trending: "Your entry is in Top 10! 
+ 
+ 
+ "
+ You won: "
+ 🎉
+ Congratulations! You won [Competition Name]!"
+ You placed Top 10: "Great job! You placed #5 in [Competition]"
+ Competition results: "Results are in for [Competition]. Check the winners!"
+ Notification Settings:
+ Granular control: Toggle each notification type on/off
+ Quiet hours: No notifications between 10 PM - 8 AM local time
+ 3.6 AR Try-On Feature (Android ARCore Priority)
+ 3.6.1 AR Core Functionality
+ Priority: P1
+ Requirements:
+ Virtual try-on: Layer wardrobe items onto user photo
+ Support for: Tops, bottoms, shoes, accessories
+ Photo source: Take new photo or upload from gallery
+ Multi-item layering (build complete outfits)
+ Real-time preview with AR overlay
+ Technical Stack:
+ Android: ARCore via React Native AR library (ViroReact or @react-native-community/arkit-arcore)
+iOS (Phase 2): ARKit integration
+ Fallback: 2D overlay if AR not supported on device
+ AR Capabilities:
+ Body detection: Auto-detect body position in photo
+ Item positioning: Drag-and-drop to adjust placement
+ Gestures:
+ Pinch to resize
+ Two-finger rotate
+ Drag to move
+ Layering: Adjust z-index of items (bring to front/send to back)
+ Transparency adjustment for realistic blend
+ 3.6.2 AR User Flow
+ Priority: P1
+ Step-by-Step Flow:
+ 1. User navigates to "AR Try-On" from wardrobe or main menu
+ 2. Choose photo source:
+ Take new photo with camera
+ Upload existing photo from gallery
+ 3. Photo loads in AR editor
+ 4. Browse wardrobe items (category tabs)
+ 5. Tap item to add to photo
+ 6. Auto-positions based on body detection (or center if no detection)
+ 7. User adjusts: Position, size, rotation
+ 8. Add more items to build outfit
+ 9. Layer management: Reorder items
+ 10. Save outfit combination to wardrobe
+ 11. Optional: Post directly to feed
+ 12. Optional: Enter into active competition
+ AR Editor Interface:
+Minimal UI: Transparency to focus on photo
+ Bottom toolbar: Wardrobe browser (horizontal scroll)
+ Top toolbar: Undo, Redo, Layer manager, Save, Post
+ Floating item controls: Delete, Duplicate, Adjust transparency
+ 3.6.3 Body/Mannequin Detection
+ Priority: P2
+ Requirements:
+ AI-based body pose detection
+ Identify: Head, shoulders, torso, waist, legs, feet
+ Auto-position items based on body parts:
+ Tops → Torso
+ Bottoms → Waist/legs
+ Shoes → Feet
+ Accessories → Appropriate position
+ Fallback: Manual positioning if detection fails
+ AI Service:
+ Google ML Kit Pose Detection (free tier)
+ MediaPipe Pose estimation (open-source alternative)
+ 3.6.4 Outfit Combinations
+ Priority: P2
+ Requirements:
+ Save AR-created outfits as "combinations"
+ Combination = Set of wardrobe items with positions/sizes saved
+ Quick replay: Apply saved combination to new photo
+ Outfit library: View all saved combinations
+ Use cases:
+ Plan outfits for week
+ Share outfit ideas with friends
+Reuse favorite combinations
+ Technical Implementation:
+ Database table: outfit_combinations (user_id, name, items JSON, preview_image)
+ Items JSON structure:
+ json
+ {
+ }
+ "items": [
+ {"item_id": "123", "x": 0.5, "y": 0.3, "scale": 1.2, "rotation": 0, "z_index": 1},
+ {"item_id": "456", "x": 0.5, "y": 0.6, "scale": 1.0, "rotation": 0, "z_index": 2}
+ ]
+ 3.6.5 AR Performance Optimization
+ Priority: P1
+ Requirements:
+ Target: 30 FPS on mid-range Android devices
+ Image compression: Wardrobe items compressed to 512px max
+ Lazy loading: Load items only when browsing category
+ Memory management: Unload off-screen items
+ GPU acceleration: Use hardware rendering
+ Tested devices: Pixel 4+, Samsung Galaxy A50+, OnePlus 6+
+ 3.7 Points & Gamification System
+ 3.7.1 Points Mechanics
+ Priority: P0
+ Point Earning Actions:
+Action Points Frequency Limit
+ Daily Login
+ +10
+ Once per day
+ Create Post
+ +5
+ Unlimited
+ External Share
+ +50
+ Per post, once per platform
+ Referral Signup
+ +200
+ Per successful referral
+ Competition Entry
+ +25
+ Per entry
+ Competition Win
+ +500
+ Per win
+ Competition Top 10
+ +100
+ Per placement
+ Profile Complete
+ +100
+ One-time
+ Wardrobe 10+ Items
+ +50
+ One-time
+ First AR Try-On
+ +30
+ One-time
+ First Competition
+ +50
+ One-time
+ 
+ Point Spending (Phase 2):
+ Exclusive competition entry (1000 points)
+ Premium filters (500 points)
+ Profile customization (200-500 points)
+ Technical Implementation:
+ Database table: points_transactions (user_id, amount, action_type, description, created_at)
+ User balance: Sum of all transactions (cached in users table)
+ Transaction log: Immutable, audit trail
+ Real-time balance updates
+ 3.7.2 Referral System
+ Priority: P0
+ Requirements:
+ Each user gets unique referral code (e.g., "JOHN7F" or random 6-char)
+ Referral link: 
+https://7ftrends.app/ref/JOHN7F
+ Deep linking: Opens app directly to signup with code pre-filled
+ Attribution:
+ New user signs up with code → +100 points to new user
+ Inviter gets +200 points when referred user completes profile
+ 
+Referral tracking: Count of successful referrals on profile
+ Viral Mechanics:
+ "Invite 3 Friends" mission: Complete for +300 bonus points
+ Leaderboard section: Top referrers of the month
+ Share referral link via: WhatsApp, Instagram, Twitter, Copy Link
+ Technical Implementation:
+ Generate referral code on first app open
+ Store in users table: referral_code (unique)
+ Track referrals: referred_by column in users table
+ Deep link handler: Extract code from URL, pre-fill signup
+ 3.7.3 Badge System
+ Priority: P1
+ Badge Categories & Examples:
+ Engagement Badges:
+ 📸
+ First Post: Create your first post
+ 💯
+ Century Club: 100 posts
+ 💬
+ Conversationalist: 100 comments posted
+ ❤
+ Heartbeat: 1,000 likes given
+ 🌟
+ Influencer: 1,000 followers
+ 👥
+ Social Butterfly: Follow 100 users
+ Competition Badges:
+ 🏆
+ First Win: Win your first competition
+ 🥇
+ Champion: Win 5 competitions
+ 🏅
+ Competitor: Enter 10 competitions
+ 🔥
+ Streak Master: Enter competitions 7 days in a row
+ 👑
+ Legend: Win 3 consecutive competitions
+ Wardrobe Badges:
+ 👕
+ Wardrobe Starter: Upload 10 items
+ 
+ 
+ Fashion Hoarder: Upload 100 items
+ 📷
+ AR Pioneer: Create 10 AR outfits
+ 🌈
+ Color Collector: Have items in 10 different colors
+ 👗
+ Fashionista: Complete all style categories
+ Community Badges:
+ 🎁
+ Generous: Refer 5 friends
+ 💎
+ VIP: Reach 10,000 points
+ ⭐
+ Early Adopter: Join during launch month
+ 🎖
+ Verified: Profile verified (manual approval)
+ Technical Implementation:
+ Database table: badges (id, name, description, icon_url, criteria, tier)
+ Junction table: user_badges (user_id, badge_id, earned_at)
+ Background job checks badge criteria after each action
+ Badge unlock animation with confetti effect
+ Badge showcase on profile (top 3 displayed, all viewable)
+ 3.7.4 Leaderboards
+ Priority: P1
+ Leaderboard Types:
+ Global: Top 100 users worldwide by total points
+ Country: Top 50 users in your country
+ Friends: Your rank among people you follow
+ Weekly: Reset every Monday 00:00 UTC
+ Monthly: Reset on 1st of each month
+ All-Time: Lifetime accumulation
+ Display:
+ Rank, Profile picture, Username, Points/Score
+ Your position highlighted with different color
+ Filter tabs: Global, Country, Friends, Weekly, Monthly, All-Time
+Pull-to-refresh updates
+ "View Profile" tap action
+ Competition-Specific Leaderboards:
+ Separate leaderboards for each competition
+ Sorted by heart votes
+ Real-time updates during competition
+ 3.8 Admin & Moderator Dashboard (Web-Based)
+ 3.8.1 Admin Portal Overview
+ Priority: P0 (Phase 2 Build)
+ Platform: Next.js web application Authentication: Separate admin login with 2FA required Hosting: Vercel or
+ similar with Supabase backend
+ User Roles:
+ Super Admin: Full access to all features
+ Admin: Can manage content, users, competitions (cannot manage other admins)
+ Moderator: Content moderation only, country-specific access
+ 3.8.2 Dashboard Home
+ Priority: P0
+ Key Metrics Display:
+ Total Users (with growth %)
+ Daily Active Users (DAU)
+ Monthly Active Users (MAU)
+ Active Competitions Count
+ Posts Today
+ Reports Pending Review
+ Total Points Distributed
+ Server Health Status
+ Charts & Visualizations:
+User growth over time (line chart)
+ Engagement rate trends
+ Competition participation rates
+ Geographic distribution (map)
+ Content type breakdown (pie chart)
+ Quick Actions:
+ Create New Competition
+ View Pending Reports
+ Broadcast Notification
+ Export Analytics Report
+ 3.8.3 User Management
+ Priority: P0
+ Features:
+ Search users by: Username, Email, User ID, Country
+ User list with filters: Active, Banned, Verified, Country
+ Pagination: 50 users per page
+ User detail view showing:
+ Profile information
+ Registration date
+ Last active
+ Total posts, followers, following
+ Points balance
+ Badges earned
+ Violation history
+ Posts (grid view)
+ User Actions:
+ Ban User: Permanent or temporary (specify duration)
+ Ban reasons: Spam, Harassment, Inappropriate Content, Violation of Terms
+ Ban notification sent to user
+All posts hidden during ban
+ Verify Profile: Manual verification badge
+ Delete Account: Complete data removal with confirmation
+ Reset Password: Send password reset email
+ Adjust Points: Add/subtract points with reason
+ View Activity Log: All user actions timestamped
+ Send Direct Notification: Custom message to specific user
+ Bulk Actions:
+ Select multiple users
+ Bulk ban/unban
+ Bulk delete (with extreme caution)
+ Export user list CSV
+ 3.8.4 Content Moderation
+ Priority: P0
+ Moderation Queue:
+ All flagged content appears here
+ Filter by: Report Type, Status (Pending, Reviewed, Dismissed)
+ Sort by: Report Date, Number of Reports, Priority
+ Show: Post preview, Caption, Reporter count, Report reasons
+ Post Review Interface:
+ Full post view with all images
+ All report details (reasons, reporter usernames, timestamps)
+ Post metadata (likes, comments, shares, hearts)
+ Post author profile summary
+ Action buttons:
+ Approve: Dismiss reports, keep post live
+ Remove Post: Delete with reason selection
+ Warn User: Keep post, send warning notification
+ Ban User: Delete post + ban user account
+Escalate: Flag for senior admin review
+ Comment Moderation:
+ Similar queue for reported comments
+ Delete comment option
+ Ban commenter option
+ Moderation History:
+ Log of all moderation actions
+ Moderator name, action taken, timestamp, reason
+ Audit trail for accountability
+ AI-Assisted Moderation:
+ Auto-flag NSFW content with confidence score
+ Auto-flag hate speech/profanity
+ Manual review required for deletion
+ 3.8.5 Competition Management
+ Priority: P0
+ Competition CRUD:
+ Create Competition:
+ Title, Description, Rules (rich text editor)
+ Start Date/Time, End Date/Time (with timezone)
+ Competition Type: Daily Theme, Brand Collab, Special Event
+ Country Selection: Global OR Multi-select countries
+ Prize Description
+ Theme Image Upload
+ Hashtag (auto-generated or custom)
+ Entry Limit per User (default 1)
+ Status: Draft, Scheduled, Active
+ Edit Competition:
+ Modify any field before competition starts
+Limited edits during active competition (description, rules only)
+ Cannot edit after completion
+ Cancel Competition:
+ Requires confirmation + reason
+ Notification sent to all participants
+ Points refunded for entries
+ Duplicate Competition:
+ Clone competition settings for quick creation
+ Competition Dashboard:
+ List view of all competitions (past, active, upcoming)
+ Filters: Status, Country, Date Range
+ Quick stats per competition: Entries, Votes, Winner
+ Competition Analytics:
+ Participation rate
+ Engagement metrics (votes per entry average)
+ Geographic distribution of participants
+ Top performing themes
+ User retention after competitions
+ Winner Management:
+ Manual winner override (if needed for special cases)
+ Prize fulfillment tracking (Phase 2)
+ Winner announcement customization
+ 3.8.6 Country-Based Controls
+ Priority: P0
+ Country Configuration:
+ Active countries list (enable/disable countries)
+ Country-specific moderators assignment
+ Country-specific competition calendar
+Content visibility rules per country (Phase 2)
+ Moderator Country Assignment:
+ Assign moderators to specific countries
+ Moderators see only content/users from assigned countries
+ Country-specific report queues
+ Example: Indian moderator sees only India-based reports
+ Age Restrictions by Country:
+ Configure minimum age per country
+ Default: 13 years globally
+ Override for specific countries (e.g., 16+ for EU)
+ Age gate during registration based on country
+ Content Policies by Country:
+ Different content guidelines per region (Phase 2)
+ Auto-hide content violating local laws
+ Geo-blocking for sensitive content
+ 3.8.7 Analytics & Insights
+ Priority: P1
+ User Analytics:
+ User growth charts (daily, weekly, monthly)
+ Churn analysis
+ User retention cohorts
+ Active user trends
+ Geographic heatmap
+ Demographics breakdown (age, gender if collected)
+ Engagement Analytics:
+ Posts per day trend
+ Average session duration
+ Feature usage breakdown (Feed, Wardrobe, AR, Competitions)
+Content type performance (posts with/without competitions)
+ Peak usage hours by timezone
+ Competition Analytics:
+ Competition participation rates over time
+ Most popular themes
+ Average votes per entry
+ Winner retention (do winners keep using app?)
+ Competition ROI (engagement boost)
+ Revenue Analytics (Phase 2):
+ Points purchased (if monetized)
+ Brand partnership revenue
+ Affiliate commission tracking
+ Technical Analytics:
+ API response times
+ Error rates
+ Crash reports summary
+ Storage usage
+ Bandwidth consumption
+ Export Options:
+ CSV export for all data tables
+ Scheduled email reports (daily/weekly)
+ Custom date range reports
+ 3.8.8 Notification Management
+ Priority: P1
+ Broadcast Notifications:
+ Send to: All Users, Specific Country, Specific User Segments
+ Notification types: Announcement, New Feature, Competition Alert, System Maintenance
+ Rich text editor for message
+Schedule for future delivery
+ Preview before sending
+ Test notification to admin devices
+ User Segments:
+ Active users (last 7 days)
+ Inactive users (dormant 30+ days)
+ High engagers (top 10% by points)
+ Competition participants
+ New users (registered in last 7 days)
+ By country
+ By age group
+ Notification History:
+ Log of all sent broadcasts
+ Delivery stats: Sent, Delivered, Opened, Clicked
+ User feedback (if notification included poll)
+ Automated Notification Config:
+ Enable/disable system notifications globally
+ Configure timing (e.g., daily outfit notification time)
+ A/B test notification copy
+ 3.8.9 Settings & Configuration
+ Priority: P1
+ Platform Settings:
+ App Name, Tagline, Logo
+ Default Privacy Settings
+ Content Guidelines (terms, privacy policy, community rules)
+ Support Email, Social Links
+ Maintenance Mode Toggle
+ Points Configuration:
+Adjust point values for each action
+ Enable/disable point earning actions
+ Point expiration rules (if any)
+ Competition Defaults:
+ Default competition duration
+ Default voting period
+ Default entry limit per user
+ Auto-schedule daily competitions (enable/disable)
+ AI Service Configuration:
+ Google Vision API key management
+ OpenWeatherMap API key
+ Clarifai API configuration
+ Toggle AI features on/off
+ Security Settings:
+ Rate limiting thresholds
+ Login attempt limits
+ Session timeout duration
+ Certificate pinning configuration
+ 2FA enforcement for admins
+ Feature Flags:
+ Enable/disable major features globally
+ AR Try-On (on/off)
+ Competitions (on/off)
+ Weather Suggestions (on/off)
+ Wardrobe Cloud Sync (on/off)
+ Gradual rollout percentages
+ 3.8.10 Admin User Management
+ Priority: P1
+Admin Roles:
+ Super Admin (1-2 users max)
+ Admin (unlimited)
+ Moderator (unlimited, country-specific)
+ Admin Actions:
+ Create new admin/moderator accounts
+ Assign roles and permissions
+ Country assignment for moderators
+ Deactivate admin accounts
+ View admin activity log
+ 2FA enforcement
+ Permission Matrix:
+ Feature Super Admin Admin Moderator
+ User Management
+ ✅ ✅ 
+View Only
+ Content Moderation
+ ✅ ✅ ✅
+ (Country-specific)
+ Competition CRUD
+ ✅ ✅ ❌
+ Analytics View
+ Settings Config
+ Admin Management
+ Broadcast Notifications
+ 
+ ✅ ✅ 
+Limited
+ ✅ ❌ ❌
+ ✅ ❌ ❌
+ ✅ ✅ ❌
+ Activity Logging:
+ All admin actions logged with timestamp
+ IP address tracking
+ Filter logs by: Admin, Action Type, Date
+ Export audit logs
+ 
+ 4. Technical Architecture
+ 4.1 Technology Stack
+ Frontend (Mobile App):
+React Native 0.73+ with TypeScript
+ Expo SDK 50+ OR React Native CLI (Android-first)
+ State Management: Zustand (lightweight, performant)
+ Navigation: React Navigation 6.x
+ UI Components: React Native Paper + Custom components
+ Animations: React Native Reanimated 3.x
+ Image Handling: react-native-fast-image
+ AR: ViroReact or react-native-arcore (Android), ARKit (iOS)
+ Biometrics: react-native-biometrics
+ Camera: react-native-vision-camera
+ Deep Linking: React Navigation deep linking
+ Push Notifications: Firebase Cloud Messaging (Android), APNs (iOS)
+ Backend:
+ Supabase (PostgreSQL 15+)
+ Supabase Auth (JWT-based authentication)
+ Supabase Storage (CDN for images)
+ Supabase Realtime (WebSocket subscriptions)
+ Supabase Edge Functions (serverless background jobs)
+ Row Level Security (RLS) policies for data protection
+ Admin Dashboard:
+ Next.js 14+ with TypeScript
+ Tailwind CSS for styling
+ Recharts for data visualization
+ SWR for data fetching
+ Supabase Client for backend connection
+ Third-Party Services:
+ AI Vision: Google Vision AI (primary), Clarifai (fallback)
+ Weather: OpenWeatherMap API
+ Push Notifications: Firebase Cloud Messaging
+Analytics: Firebase Analytics + Mixpanel
+ Error Tracking: Sentry
+ Crash Reporting: Firebase Crashlytics
+ CDN: Cloudflare (optional for image optimization)
+ Email: SendGrid or AWS SES for transactional emails
+ Security:
+ Certificate Pinning for API calls
+ End-to-end encryption for sensitive data
+ JWT token rotation
+ Rate limiting (Cloudflare or Supabase)
+ Input sanitization and validation
+ SQL injection prevention via parameterized queries
+ XSS protection
+ 4.2 Database Schema (Supabase PostgreSQL)
+ users
+ sql
+posts
+ CREATE TABLE users (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  email TEXT UNIQUE NOT NULL,
+  username TEXT UNIQUE NOT NULL,
+  display_name TEXT,
+  bio TEXT,
+  profile_picture_url TEXT,
+  country_code TEXT NOT NULL,
+  date_of_birth DATE,
+  style_preferences TEXT[],
+  points_balance INTEGER DEFAULT 0,
+  referral_code TEXT UNIQUE,
+  referred_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW(),
+  last_active_at TIMESTAMP,
+  is_verified BOOLEAN DEFAULT FALSE,
+  is_banned BOOLEAN DEFAULT FALSE,
+  ban_reason TEXT,
+  ban_until TIMESTAMP
+ );
+ CREATE INDEX idx_users_username ON users(username);
+ CREATE INDEX idx_users_country ON users(country_code);
+ CREATE INDEX idx_users_referral ON users(referral_code);
+ sql
+wardrobes
+ wardrobe_items
+ CREATE TABLE posts (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  caption TEXT,
+  images TEXT[] NOT NULL,
+  hashtags TEXT[],
+  mentions TEXT[],
+  location TEXT,
+  privacy TEXT DEFAULT 'public' CHECK (privacy IN ('public', 'friends', 'private')),
+  is_competition_entry BOOLEAN DEFAULT FALSE,
+  competition_id UUID REFERENCES competitions(id),
+  likes_count INTEGER DEFAULT 0,
+  comments_count INTEGER DEFAULT 0,
+  shares_count INTEGER DEFAULT 0,
+  hearts_count INTEGER DEFAULT 0,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+ );
+ CREATE INDEX idx_posts_user ON posts(user_id);
+ CREATE INDEX idx_posts_competition ON posts(competition_id);
+ CREATE INDEX idx_posts_created ON posts(created_at DESC);
+ sql
+ CREATE TABLE wardrobes (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE UNIQUE,
+  cloud_sync_enabled BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT NOW()
+ );
+ sql
+competitions
+ CREATE TABLE wardrobe_items (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  wardrobe_id UUID REFERENCES wardrobes(id) ON DELETE CASCADE,
+  image_url TEXT NOT NULL,
+  category TEXT NOT NULL CHECK (category IN ('tops', 'bottoms', 'outerwear', 'shoes', 'accessories', 'innerwear')),
+  tags TEXT[],
+  color TEXT,
+  pattern TEXT,
+  style TEXT,
+  season TEXT,
+  notes TEXT,
+  purchase_date DATE,
+  price DECIMAL,
+  worn_count INTEGER DEFAULT 0,
+  last_worn_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT NOW()
+ );
+ CREATE INDEX idx_wardrobe_items_wardrobe ON wardrobe_items(wardrobe_id);
+ CREATE INDEX idx_wardrobe_items_category ON wardrobe_items(category);
+ sql
+competition_entries
+ votes
+ CREATE TABLE competitions (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  title TEXT NOT NULL,
+  description TEXT,
+  rules TEXT,
+  hashtag TEXT UNIQUE,
+  theme_image_url TEXT,
+  type TEXT NOT NULL CHECK (type IN ('daily_theme', 'brand_collab', 'special')),
+  start_time TIMESTAMP NOT NULL,
+  end_time TIMESTAMP NOT NULL,
+  voting_end_time TIMESTAMP NOT NULL,
+  country_codes TEXT[] DEFAULT ARRAY['ALL'],
+  entry_limit INTEGER DEFAULT 1,
+  prize_description TEXT,
+  status TEXT DEFAULT 'draft' CHECK (status IN ('draft', 'scheduled', 'active', 'voting', 'ended', 'cancelled')),
+  winner_id UUID REFERENCES users(id),
+  created_by UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT NOW()
+ );
+ CREATE INDEX idx_competitions_status ON competitions(status);
+ CREATE INDEX idx_competitions_country ON competitions USING GIN(country_codes);
+ CREATE INDEX idx_competitions_start ON competitions(start_time);
+ sql
+ CREATE TABLE competition_entries (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  competition_id UUID REFERENCES competitions(id) ON DELETE CASCADE,
+  post_id UUID REFERENCES posts(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  hearts_count INTEGER DEFAULT 0,
+  rank INTEGER,
+  created_at TIMESTAMP DEFAULT NOW(),
+  UNIQUE(competition_id, user_id)
+ );
+ CREATE INDEX idx_entries_competition ON competition_entries(competition_id);
+ CREATE INDEX idx_entries_user ON competition_entries(user_id);
+ sql
+CREATE TABLE votes (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  post_id UUID REFERENCES posts(id) ON DELETE CASCADE,
+  competition_id UUID REFERENCES competitions(id) ON DELETE CASCADE,
+  created_at TIMESTAMP DEFAULT NOW(),
+ UNIQUE(user_id, post_id)
+ );
+ CREATE INDEX idx_votes_post ON votes(post_id);
+ CREATE INDEX idx_votes_user ON votes(user_id);
+ follows
+ sql
+ CREATE TABLE follows (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  follower_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  following_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMP DEFAULT NOW(),
+ UNIQUE(follower_id, following_id)
+ );
+ CREATE INDEX idx_follows_follower ON follows(follower_id);
+ CREATE INDEX idx_follows_following ON follows(following_id);
+ likes
+ sql
+ CREATE TABLE likes (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  post_id UUID REFERENCES posts(id) ON DELETE CASCADE,
+  created_at TIMESTAMP DEFAULT NOW(),
+ UNIQUE(user_id, post_id)
+ );
+ CREATE INDEX idx_likes_post ON likes(post_id);
+ CREATE INDEX idx_likes_user ON likes(user_id);
+ comments
+ sql
+notifications
+ points_transactions
+ CREATE TABLE comments (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  post_id UUID REFERENCES posts(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  parent_comment_id UUID REFERENCES comments(id) ON DELETE CASCADE,
+  content TEXT NOT NULL,
+  likes_count INTEGER DEFAULT 0,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+ );
+ CREATE INDEX idx_comments_post ON comments(post_id);
+ CREATE INDEX idx_comments_user ON comments(user_id);
+ CREATE INDEX idx_comments_parent ON comments(parent_comment_id);
+ sql
+ CREATE TABLE notifications (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL,
+  title TEXT,
+  body TEXT,
+  data JSONB,
+  read BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT NOW()
+ );
+ CREATE INDEX idx_notifications_user ON notifications(user_id);
+ CREATE INDEX idx_notifications_read ON notifications(read);
+ sql
+badges
+ user_badges
+ shared_wardrobes
+ CREATE TABLE points_transactions (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  amount INTEGER NOT NULL,
+  action_type TEXT NOT NULL,
+  description TEXT,
+  reference_id UUID,
+  created_at TIMESTAMP DEFAULT NOW()
+ );
+ CREATE INDEX idx_points_user ON points_transactions(user_id);
+ CREATE INDEX idx_points_created ON points_transactions(created_at DESC);
+ sql
+ CREATE TABLE badges (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT UNIQUE NOT NULL,
+  description TEXT,
+  icon_url TEXT,
+  criteria JSONB,
+  tier TEXT CHECK (tier IN ('bronze', 'silver', 'gold', 'platinum')),
+  created_at TIMESTAMP DEFAULT NOW()
+ );
+ sql
+ CREATE TABLE user_badges (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  badge_id UUID REFERENCES badges(id) ON DELETE CASCADE,
+  earned_at TIMESTAMP DEFAULT NOW(),
+  UNIQUE(user_id, badge_id)
+ );
+ CREATE INDEX idx_user_badges_user ON user_badges(user_id);
+ sql
+reports
+ outfit_combinations
+ CREATE TABLE shared_wardrobes (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  access_code TEXT UNIQUE NOT NULL,
+  expires_at TIMESTAMP NOT NULL,
+  view_count INTEGER DEFAULT 0,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT NOW()
+ );
+ CREATE INDEX idx_shared_wardrobes_code ON shared_wardrobes(access_code);
+ sql
+ CREATE TABLE reports (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  reporter_id UUID REFERENCES users(id),
+  reported_user_id UUID REFERENCES users(id),
+  post_id UUID REFERENCES posts(id),
+  comment_id UUID REFERENCES comments(id),
+  reason TEXT NOT NULL,
+  details TEXT,
+  status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'reviewed', 'dismissed', 'action_taken')),
+  reviewed_by UUID REFERENCES users(id),
+  reviewed_at TIMESTAMP,
+  action_taken TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+ );
+ CREATE INDEX idx_reports_status ON reports(status);
+ CREATE INDEX idx_reports_post ON reports(post_id);
+ sql
+CREATE TABLE outfit_combinations (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT,
+  items JSONB NOT NULL,
+  preview_image_url TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+ );
+ CREATE INDEX idx_outfit_combinations_user ON outfit_combinations(user_id);
+ admin_users
+ sql
+ CREATE TABLE admin_users (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  email TEXT UNIQUE NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('super_admin', 'admin', 'moderator')),
+  country_codes TEXT[],
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT NOW()
+ );
+ admin_activity_log
+ sql
+ CREATE TABLE admin_activity_log (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  admin_id UUID REFERENCES admin_users(id),
+ action TEXT NOT NULL,
+  details JSONB,
+  ip_address TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+ );
+ CREATE INDEX idx_admin_log_admin ON admin_activity_log(admin_id);
+ CREATE INDEX idx_admin_log_created ON admin_activity_log(created_at DESC);
+ 4.3 Row Level Security (RLS) Policies
+ Example RLS Policies:
+ sql
+4.4 API Architecture
+ Supabase REST API:
+ Auto-generated REST endpoints for all tables
+ Custom Edge Functions for complex operations:
+ Feed algorithm calculation
+ Points distribution
+ Badge award logic-- Users can only read their own data
+ ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ CREATE POLICY "Users can view their own profile"
+  ON users FOR SELECT
+  USING (auth.uid() = id);
+ CREATE POLICY "Users can update their own profile"
+  ON users FOR UPDATE
+  USING (auth.uid() = id);-- Posts are visible based on privacy settings
+ ALTER TABLE posts ENABLE ROW LEVEL SECURITY;
+ CREATE POLICY "Public posts are viewable by all"
+  ON posts FOR SELECT
+  USING (privacy = 'public' OR user_id = auth.uid());
+ CREATE POLICY "Users can create posts"
+  ON posts FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+ CREATE POLICY "Users can update their own posts"
+  ON posts FOR UPDATE
+  USING (auth.uid() = user_id);-- Wardrobe items are private
+ ALTER TABLE wardrobe_items ENABLE ROW LEVEL SECURITY;
+ CREATE POLICY "Users can only see their own wardrobe"
+  ON wardrobe_items FOR SELECT
+  USING (wardrobe_id IN (
+    SELECT id FROM wardrobes WHERE user_id = auth.uid()
+  ));
+Weather integration
+ Competition winner calculation
+ Edge Functions Examples:
+ /functions/calculate-feed : Returns personalized feed
+ /functions/award-points : Awards points for actions
+ /functions/check-badges : Checks and awards badges
+ /functions/daily-outfit : Generates daily outfit suggestion
+ /functions/competition-winner : Calculates and announces winner
+ 4.5 Storage Structure
+ Supabase Storage Buckets:
+ profile-pictures: User profile images
+ Path: 
+/{user_id}/profile.jpg
+ Public access, 5MB limit
+ post-images: Post photos
+ Path: 
+/{user_id}/{post_id}/{image_index}.jpg
+ Public access, 10MB per image
+ wardrobe-images: Wardrobe item photos
+ Path: 
+/{user_id}/{item_id}.jpg
+ Private access (user-only), 5MB limit
+ competition-themes: Competition theme images
+ Path: 
+/competitions/{competition_id}/theme.jpg
+ Public access
+ Security Policies:
+ Users can only upload to their own folders
+ Public buckets have read-only access for others
+ Private buckets enforce user-based access
+ 5. User Experience & Design
+ 5.1 Design System
+Brand Colors:
+ Primary: #8B5CF6 (Purple)
+ Secondary: #F59E0B (Gold)
+ Accent: #EC4899 (Pink)
+ Background: #FFFFFF (White)
+ Dark Mode Background: #1F2937 (Dark Gray)
+ Text Primary: #111827
+ Text Secondary: #6B7280
+ Success: #10B981
+ Error: #EF4444
+ Warning: #F59E0B
+ Typography:
+ Headings: Poppins (Bold)
+ Body: Inter (Regular, Medium)
+ Captions: Inter (Light)
+ Iconography:
+ Icon set: Lucide Icons (consistent style)
+ Icon sizes: 20px (small), 24px (medium), 32px (large)
+ Spacing:
+ Base unit: 4px
+ Standard spacing: 8px, 12px, 16px, 24px, 32px, 48px
+ 5.2 Navigation Structure
+ Bottom Tab Navigator (Main):
+ 1. Home (Feed Icon): Main social feed
+ 2. Search (Magnifying Glass): Discover users, hashtags
+ 3. Plus (+): Create post (modal)
+ 4. Compete (Trophy Icon): Competition hub
+ 5. Profile (User Icon): Own profile
+Stack Navigation:
+ User Profile (tap on username/avatar)
+ Post Detail (tap on post)
+ Competition Detail (tap on competition)
+ Settings (from profile menu)
+ Wardrobe (from profile menu or side drawer)
+ AR Try-On (from wardrobe or post composer)
+ Notifications (bell icon in header)
+ Side Drawer (Optional):
+ My Wardrobe
+ Weather Outfits
+ Saved Posts
+ Points & Badges
+ Settings
+ Help & Support
+ 5.3 Key Screens
+ Welcome/Onboarding:
+ Splash screen with logo animation
+ 3-4 swipeable feature showcase screens
+ Sign up / Log in buttons
+ Feed Screen:
+ Header: App logo (left), Notification bell (right)
+ Pull-to-refresh
+ Post cards with image carousel
+ Like, Heart, Comment, Share buttons
+ Infinite scroll
+ Floating "+" button for new post
+ Post Composer:
+Image picker (multi-select)
+ Image preview carousel with delete option
+ Caption text input (mentions/hashtags autocomplete)
+ Filter selector
+ "Enter Competition" toggle with competition selector
+ Privacy dropdown
+ "Post" button (top-right)
+ Profile Screen:
+ Header: Profile picture, username, bio
+ Stats: Posts, Followers, Following
+ Edit Profile button (own profile)
+ Follow button (other profiles)
+ Badge showcase
+ Post grid (3 columns)
+ Tabs: Posts, Competition Entries
+ Competition Hub:
+ Active competitions carousel
+ Upcoming competitions list
+ Past competitions (winners featured)
+ Leaderboard tab
+ "My Entries" tab
+ Wardrobe Screen:
+ Category tabs across top
+ Grid layout (2-3 columns)
+ "+" button to add items
+ Search bar
+ Filter button
+ Item tap → Detail view
+AR Try-On:
+ Full-screen photo
+ Bottom toolbar: Wardrobe item selector (horizontal scroll)
+ Top toolbar: Undo, Redo, Layers, Save, Post
+ Gesture controls: Drag, pinch, rotate
+ 5.4 Animations & Interactions
+ Micro-interactions:
+ Like button: Heart burst animation
+ Heart vote: Golden heart burst
+ Follow button: Fill animation
+ Badge unlock: Confetti explosion
+ Points earned: "+50" floating upward with fade
+ Transitions:
+ Screen transitions: Slide from right (Android), Modal (iOS)
+ Post detail: Zoom from thumbnail
+ Image viewer: Fade in/out
+ Loading States:
+ Skeleton screens for feed, profile
+ Shimmer effect on loading cards
+ Spinner for button actions
+ Progress bar for uploads
+ 6. Development Phases
+ Phase 1: Core MVP (Months 1-3)
+ Month 1: Foundation
+ ✅
+ Supabase project setup
+ ✅
+ Database schema implementation
+ ✅
+ Authentication system (email, social login)
+✅
+ Basic navigation structure
+ ✅
+ User profile setup wizard
+ Month 2: Social Features
+ ✅
+ Feed implementation with algorithm
+ ✅
+ Post creation and viewing
+ ✅
+ Like, comment, share functionality
+ ✅
+ Follow system
+ ✅
+ Search and discovery
+ Month 3: Core Features
+ ✅
+ Wardrobe library (local storage)
+ ✅
+ Basic competition system
+ ✅
+ Points and referral system
+ ✅
+ Push notifications setup
+ ✅
+ Android release preparation
+ Phase 2: Advanced Features (Months 4-6)
+ Month 4: Gamification & Competitions
+ ✅
+ Complete competition platform
+ ✅
+ Badge system
+ ✅
+ Leaderboards
+ ✅
+ Country-based filtering
+ ✅
+ Admin dashboard (basic)
+ Month 5: AR & Weather
+ ✅
+ AR Try-On (Android ARCore)
+ ✅
+ Weather API integration
+ ✅

@@ -1,0 +1,12 @@
+
+Permission Matrix:
+Feature	Super Admin	Admin	Moderator
+User Management	✅	✅	View Only
+Content Moderation	✅	✅	✅ (Country-specific)
+Competition CRUD	✅	✅	❌
+Analytics View	✅	✅	Limited
+Settings Config	✅	❌	❌
+Admin Management	✅	❌	❌
+Broadcast Notifications	✅	✅	❌
+
+
