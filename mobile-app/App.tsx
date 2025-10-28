@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
+import { createStackNavigator, StackNavigationProp } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { supabase } from './src/lib/supabase';
 import { Session } from '@supabase/supabase-js';
@@ -13,8 +13,22 @@ import SubmitEntryScreen from './src/screens/SubmitEntryScreen';
 import VotingScreen from './src/screens/VotingScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 
-const Stack = createStackNavigator();
-const Tab = createBottomTabNavigator();
+// Navigation types
+export type RootStackParamList = {
+  Auth: undefined;
+  Home: undefined;
+  CompetitionDetail: { competition: any };
+  SubmitEntry: { competitionId: string };
+  Voting: { competitionId: string };
+};
+
+export type TabParamList = {
+  Feed: undefined;
+  Profile: undefined;
+};
+
+const Stack = createStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator<TabParamList>();
 
 function HomeTabs() {
   return (
