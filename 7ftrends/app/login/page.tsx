@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
 
@@ -11,16 +11,25 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
-  const signIn = async (e: React.FormEvent) => {
+  const signIn = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
+    
+    console.log("[Login] Attempting sign in...");
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    
     if (error) {
+      console.error("[Login] Sign in failed:", error);
       setError(error.message);
+      setLoading(false);
       return;
     }
+    
+    console.log("[Login] Sign in successful:", data.user?.email);
+    console.log("[Login] Session:", data.session ? "Created" : "None");
+    
+    setLoading(false);
     router.push("/competitions");
   };
 

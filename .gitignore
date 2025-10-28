@@ -3,6 +3,7 @@
 .env
 .env.*
 *.env
+!.env.example
 
 # node
 **/node_modules
@@ -20,3 +21,22 @@ yarn-error.log*
 .DS_Store
 .vercel
 .turbo
+
+# Expo
+mobile-app/.expo
+mobile-app/.expo-shared
+mobile-app/dist/
+mobile-app/npm-debug.*
+mobile-app/*.jks
+mobile-app/*.p8
+mobile-app/*.p12
+mobile-app/*.key
+mobile-app/*.mobileprovision
+mobile-app/*.orig.*
+mobile-app/web-build/
+
+# macOS
+.DS_Store
+
+# Temporary files created by Metro to check the health of the file watcher
+mobile-app/.metro-health-check*

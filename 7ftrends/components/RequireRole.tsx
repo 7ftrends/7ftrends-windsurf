@@ -12,14 +12,46 @@ export default function RequireRole({ children, allowed }: Props) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      console.log("[RequireRole] Starting auth check...");
+      
       const { data: sess } = await supabase.auth.getSession();
-      if (!sess.session) { router.replace("/login"); return; }
+      console.log("[RequireRole] Session:", sess.session ? "EXISTS" : "NONE");
+      
+      if (!sess.session) { 
+        console.log("[RequireRole] No session, redirecting to /login");
+        router.replace("/login"); 
+        return; 
+      }
+
+      console.log("[RequireRole] Calling admin-whoami...");
       const { data, error } = await supabase.functions.invoke("admin-whoami");
-      if (error || !data) { router.replace("/login"); return; }
+      
+      console.log("[RequireRole] admin-whoami response:", { data, error });
+      
+      if (error || !data) { 
+        console.error("[RequireRole] admin-whoami failed:", error);
+        console.log("[RequireRole] Redirecting to /login due to admin-whoami failure");
+        router.replace("/login"); 
+        return; 
+      }
+      
       const roles: string[] = (data.roles || []).map((r: any) => r.role);
+      console.log("[RequireRole] User roles:", roles);
+      console.log("[RequireRole] Allowed roles:", allowed);
+      
       const allowedAny = roles.some(r => allowed.includes(r as any));
-      if (!allowedAny) { router.replace("/login"); return; }
-      if (!cancelled) setOk(true);
+      console.log("[RequireRole] Has permission:", allowedAny);
+      
+      if (!allowedAny) { 
+        console.log("[RequireRole] User lacks required role, redirecting to /login");
+        router.replace("/login"); 
+        return; 
+      }
+      
+      if (!cancelled) {
+        console.log("[RequireRole] Auth check passed, rendering children");
+        setOk(true);
+      }
     })();
     return () => { cancelled = true; };
   }, [router, allowed]);

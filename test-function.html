@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test admin-whoami Function</title>
+</head>
+<body>
+    <h1>Test admin-whoami Edge Function</h1>
+    <button onclick="testFunction()">Test Function</button>
+    <pre id="result"></pre>
+
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+
+        const supabase = createClient(
+            'https://qfgrufemkceaurbonwrv.supabase.co',
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmZ3J1ZmVta2NlYXVyYm9ud3J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE1ODU3MTgsImV4cCI6MjA3NzE2MTcxOH0.1wmSbrDafLOf_nkgKvwTEgowIIcISgYn8gmlPraEXlc'
+        )
+
+        window.testFunction = async function() {
+            const resultEl = document.getElementById('result');
+            resultEl.textContent = 'Testing...\n';
+
+            try {
+                // First check session
+                const { data: session } = await supabase.auth.getSession();
+                resultEl.textContent += 'Session: ' + (session.session ? 'EXISTS' : 'NONE') + '\n\n';
+
+                if (!session.session) {
+                    resultEl.textContent += 'Please sign in first at http://localhost:3000/login\n';
+                    return;
+                }
+
+                // Test the function
+                resultEl.textContent += 'Calling admin-whoami...\n';
+                const { data, error } = await supabase.functions.invoke('admin-whoami');
+                
+                resultEl.textContent += '\nResponse:\n';
+                resultEl.textContent += JSON.stringify({ data, error }, null, 2);
+
+            } catch (e) {
+                resultEl.textContent += '\nError:\n' + e.message + '\n' + e.stack;
+            }
+        }
+    </script>
+</body>
+</html>
