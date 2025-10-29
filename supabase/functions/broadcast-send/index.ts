@@ -56,7 +56,7 @@ serve(async (req) => {
       });
     }
 
-    // Insert notification
+    // OPTIMIZED: Insert notification first, then log in parallel if successful
     const { data: notification, error: insertError } = await adminClient
       .from("notifications")
       .insert({
@@ -78,14 +78,15 @@ serve(async (req) => {
       });
     }
 
-    // Log to audit_logs
-    await adminClient.from("audit_logs").insert({
+    // OPTIMIZED: Log to audit_logs asynchronously (fire and forget for better performance)
+    // We don't await this since audit logs are not critical for the response
+    adminClient.from("audit_logs").insert({
       actor_id: user.id,
       action: "broadcast_send",
       entity: "notification",
       entity_id: notification.id,
       meta: { title, regions, roles: targetRoles, timestamp: new Date().toISOString() },
-    });
+    }).catch(err => console.error("Audit log error:", err));
 
     return new Response(
       JSON.stringify({ success: true, notification }),

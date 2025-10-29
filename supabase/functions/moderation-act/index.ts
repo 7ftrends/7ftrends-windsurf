@@ -56,37 +56,37 @@ serve(async (req) => {
       });
     }
 
-    // Update the report status
-    const { error: updateError } = await adminClient
-      .from("reports")
-      .update({ status: action === "approve" ? "approved" : "rejected" })
-      .eq("id", id);
+    // OPTIMIZED: Parallel database operations
+    const [updateResult, _moderationLog, _auditLog] = await Promise.all([
+      adminClient
+        .from("reports")
+        .update({ status: action === "approve" ? "approved" : "rejected" })
+        .eq("id", id),
+      
+      adminClient.from("moderation_actions").insert({
+        target_type: "post", // Could be dynamic based on report
+        target_id: id,
+        action: action === "approve" ? "approve" : "remove",
+        moderator_id: user.id,
+        reason: `Moderation action: ${action}`,
+      }),
+      
+      adminClient.from("audit_logs").insert({
+        actor_id: user.id,
+        action: `moderation_${action}`,
+        entity: "report",
+        entity_id: id,
+        meta: { action, timestamp: new Date().toISOString() },
+      }),
+    ]);
 
-    if (updateError) {
-      console.error("Error updating report:", updateError);
+    if (updateResult.error) {
+      console.error("Error updating report:", updateResult.error);
       return new Response(JSON.stringify({ error: "Failed to update report" }), {
         status: 500,
         headers: { ...corsHeaders, "content-type": "application/json" },
       });
     }
-
-    // Log the moderation action
-    await adminClient.from("moderation_actions").insert({
-      target_type: "post", // Could be dynamic based on report
-      target_id: id,
-      action: action === "approve" ? "approve" : "remove",
-      moderator_id: user.id,
-      reason: `Moderation action: ${action}`,
-    });
-
-    // Log to audit_logs
-    await adminClient.from("audit_logs").insert({
-      actor_id: user.id,
-      action: `moderation_${action}`,
-      entity: "report",
-      entity_id: id,
-      meta: { action, timestamp: new Date().toISOString() },
-    });
 
     return new Response(
       JSON.stringify({ success: true, id, action }),
